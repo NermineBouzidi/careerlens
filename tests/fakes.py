@@ -1,0 +1,22 @@
+import math
+import re
+import zlib
+
+
+class FakeEmbedder:
+    """Deterministic bag-of-words embedder: no model download, texts sharing words are close."""
+
+    DIM = 64
+
+    def _vector(self, text: str) -> list[float]:
+        vector = [0.0] * self.DIM
+        for word in re.findall(r"\w+", text.lower()):
+            vector[zlib.crc32(word.encode()) % self.DIM] += 1.0
+        norm = math.sqrt(sum(x * x for x in vector)) or 1.0
+        return [x / norm for x in vector]
+
+    def embed_passages(self, texts: list[str]) -> list[list[float]]:
+        return [self._vector(text) for text in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._vector(text)

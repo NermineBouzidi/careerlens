@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    chroma_path: str = "data/chroma"
 
 
 @lru_cache
