@@ -16,3 +16,15 @@ class EmptyDocumentError(CareerLensError):
 
 class SessionNotFoundError(CareerLensError):
     pass
+
+
+class LLMNotConfiguredError(CareerLensError):
+    pass
+
+
+class LLMError(CareerLensError):
+    pass
+
+
+class LLMOutputError(LLMError):
+    pass

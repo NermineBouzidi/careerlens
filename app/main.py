@@ -3,7 +3,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import cv, health, search
+from app.api import cv, generation, health, search
+from app.api.errors import register_exception_handlers
 from app.core.config import get_settings
 from app.services.retrieval import get_retrieval_service
 
@@ -26,6 +27,8 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(cv.router, prefix="/api/v1")
     app.include_router(search.router, prefix="/api/v1")
+    app.include_router(generation.router, prefix="/api/v1")
+    register_exception_handlers(app)
     return app
 
 

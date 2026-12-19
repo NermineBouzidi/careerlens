@@ -20,3 +20,17 @@ class FakeEmbedder:
 
     def embed_query(self, text: str) -> list[float]:
         return self._vector(text)
+
+
+class FakeLLM:
+    """Returns queued answers and records every prompt it receives."""
+
+    def __init__(self) -> None:
+        self.responses: list[str] = []
+        self.calls: list[tuple[str, str]] = []
+
+    def generate(self, system: str, user: str, max_tokens: int = 2000) -> str:
+        self.calls.append((system, user))
+        if not self.responses:
+            raise AssertionError("FakeLLM has no queued response")
+        return self.responses.pop(0)

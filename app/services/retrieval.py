@@ -23,6 +23,20 @@ class RetrievalService:
     ) -> list[RetrievedChunk]:
         return self._store.search(session_id, self._embedder.embed_query(query), top_k)
 
+    def search_many(
+        self, session_id: str, queries: list[str], per_query_k: int = 3, limit: int = 6
+    ) -> list[RetrievedChunk]:
+        """Search with several queries; keep each chunk's best score, return the top ones."""
+        best: dict[int, RetrievedChunk] = {}
+        for query in queries:
+            for chunk in self.search(session_id, query, per_query_k):
+                current = best.get(chunk.index)
+                if current is None or chunk.score > current.score:
+                    best[chunk.index] = chunk
+        return sorted(best.values(), key=lambda chunk: chunk.score, reverse=True)[
+            :limit
+        ]
+
     def delete(self, session_id: str) -> None:
         self._store.delete_session(session_id)
 
